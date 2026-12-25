@@ -1,24 +1,55 @@
 
 import os
 import pandas as pd
+import streamlit as st
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 
-# Load database credentials from .env
+# ==========================================
+# LOAD ENVIRONMENT VARIABLES
+# ==========================================
+
 load_dotenv()
 
-DB_HOST = os.getenv("DB_HOST", "localhost")
-DB_PORT = int(os.getenv("DB_PORT", "5432"))
-DB_NAME = os.getenv("DB_NAME", "pulsenexus_db")
-DB_USER = os.getenv("DB_USER", "postgres")
-DB_PASSWORD = os.getenv("DB_PASSWORD")
+
+def get_config(key, default=None):
+    """
+    Read credentials from Streamlit Cloud Secrets.
+    If unavailable, read from local .env file.
+    """
+
+    try:
+        value = st.secrets.get(key)
+        if value is not None:
+            return value
+    except Exception:
+        pass
+
+    return os.getenv(key, default)
+
+
+# ==========================================
+# DATABASE CONFIGURATION
+# ==========================================
+
+DB_HOST = get_config("DB_HOST", "localhost")
+DB_PORT = int(get_config("DB_PORT", "5432"))
+DB_NAME = get_config("DB_NAME", "pulsenexus_db")
+DB_USER = get_config("DB_USER", "postgres")
+DB_PASSWORD = get_config("DB_PASSWORD")
 
 if not DB_PASSWORD:
     raise ValueError(
-        "Database password missing. Please configure DB_PASSWORD in .env"
+        "Database password missing. "
+        "Configure DB_PASSWORD in Streamlit Secrets or .env"
     )
+
+
+# ==========================================
+# DATABASE CONNECTION
+# ==========================================
 
 DATABASE_URL = URL.create(
     drivername="postgresql+psycopg2",
@@ -26,14 +57,22 @@ DATABASE_URL = URL.create(
     password=DB_PASSWORD,
     host=DB_HOST,
     port=DB_PORT,
-    database=DB_NAME
+    database=DB_NAME,
+    query={"sslmode": "require"}
+    if "neon.tech" in DB_HOST
+    else {}
 )
 
 engine = create_engine(
     DATABASE_URL,
-    pool_pre_ping=True
+    pool_pre_ping=True,
+    pool_recycle=300
 )
 
+
+# ==========================================
+# FETCH PATIENT DATA
+# ==========================================
 
 def get_patient_data():
 
@@ -45,6 +84,10 @@ def get_patient_data():
 
     return pd.read_sql(query, engine)
 
+
+# ==========================================
+# LOCAL DATABASE TEST
+# ==========================================
 
 if __name__ == "__main__":
 
