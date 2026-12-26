@@ -19,12 +19,6 @@ PulseNexus AI provides a centralized dashboard for working with healthcare-relat
 - Hospital Bed Information
 - PostgreSQL Database Integration
 - Interactive Dashboard Interface
-- ## 📸 Dashboard Preview
-
-## 📸 Dashboard Preview
-
-### Home Dashboard
-![PulseNexus AI Home](gallery/Screenshot%202026-12-26.png)
 
 ## 🛠️ Tech Stack
 
