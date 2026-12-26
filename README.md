@@ -21,8 +21,10 @@ PulseNexus AI provides a centralized dashboard for working with healthcare-relat
 - Interactive Dashboard Interface
 - ## 📸 Dashboard Preview
 
+## 📸 Dashboard Preview
+
 ### Home Dashboard
-![PulseNexus AI Home](screenshots/home.png)
+![PulseNexus AI Home](gallery/home.png)
 
 ## 🛠️ Tech Stack
 
